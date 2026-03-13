@@ -3,7 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import yfinance as yf
 
-class Tickers:
+class Ticker:
     @staticmethod
     def get_data(ticker, start_date=None, end_date=None):
         if start_date is None:
