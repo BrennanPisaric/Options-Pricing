@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10263a">
+  <title>Options Pricing Lab</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">∿</span> Options Pricing Lab</div>
+    </div>
+  </header>
+  <main class="layout">
+    <header class="intro">
+      <h1>Explore option prices</h1>
+      <p>Adjust a contract and see how its theoretical price changes across stock prices.</p>
+    </header>
+    <div class="workspace">
+      <form class="card controls" id="contract">
+        <div class="control-heading">
+          <h2>Contract</h2>
+          <button type="reset" class="text-button">Reset</button>
+        </div>
+        <div class="ticker-field">
+          <label for="ticker">Underlying stock</label>
+          <select id="ticker" aria-describedby="spot-source">
+            <option value="">Manual scenario</option>
+            <optgroup id="stocks" label="S&amp;P 100 stocks"></optgroup>
+          </select>
+          <div class="data-source">
+            <span id="spot-source" aria-live="polite">Manual spot price</span>
+            <button type="button" id="refresh-quote" class="text-button" disabled>Fetch latest</button>
+          </div>
+        </div>
+        <div class="segments">
+          <fieldset>
+            <legend>Payoff</legend>
+            <div class="segment">
+              <label><input type="radio" name="kind" value="call" checked><span>Call</span></label>
+              <label><input type="radio" name="kind" value="put"><span>Put</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Exercise</legend>
+            <div class="segment">
+              <label><input type="radio" name="style" value="european" checked><span>European</span></label>
+              <label><input type="radio" name="style" value="american"><span>American</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="field-grid">
+          <label for="spot">Spot price <span class="input-box"><span aria-hidden="true">$</span><input id="spot" name="spot" type="number" min="0.01" step="any" value="100" required></span></label>
+          <label for="strike">Strike price <span class="input-box"><span aria-hidden="true">$</span><input id="strike" name="strike" type="number" min="0.01" step="any" value="100" required></span></label>
+        </div>
+        <label for="expiry">Expiration date <input id="expiry" name="expiry" type="date" required></label>
+        <div class="field-grid">
+          <label for="volatility">Volatility <span class="input-box"><input id="volatility" name="volatility" type="number" min="0" step="any" value="20" required><span aria-hidden="true">%</span></span></label>
+          <label for="rate">Risk-free rate <span class="input-box"><input id="rate" name="rate" type="number" step="any" value="5" required><span aria-hidden="true">%</span></span></label>
+        </div>
+        <label class="quote-field" for="quote">
+          <span>Option quote <span class="optional">optional</span></span>
+          <span class="input-box"><span aria-hidden="true">$</span><input id="quote" name="quote" type="number" min="0" step="any" placeholder="e.g. 10.50" aria-describedby="quote-description"></span>
+        </label>
+        <p id="quote-description" class="field-note">Enter a premium per share to find implied volatility.</p>
+      </form>
+
+      <section class="results" aria-label="Pricing results">
+        <div class="metrics">
+          <dl class="card metric primary"><dt>Model price</dt><dd id="model-price">—</dd><dd class="metric-note">Per share</dd></dl>
+          <dl class="card metric"><dt>Intrinsic value</dt><dd id="intrinsic">—</dd><dd class="metric-note">At current spot</dd></dl>
+          <dl class="card metric"><dt>Time to expiry</dt><dd id="days">—</dd><dd class="metric-note">Calendar days</dd></dl>
+          <dl class="card metric"><dt>Implied volatility</dt><dd id="implied">—</dd><dd id="implied-note" class="metric-note">Requires an option quote</dd></dl>
+        </div>
+        <div class="card plot-card">
+          <div class="plot-header">
+            <div>
+              <h2>Option value vs. stock price</h2>
+              <p id="model-name">Black–Scholes</p>
+            </div>
+            <div class="legend" aria-label="Chart legend">
+              <span><i class="model-line"></i> Model price</span>
+              <span><i class="payoff-line"></i> Payoff at expiry</span>
+            </div>
+          </div>
+          <p id="scenario-status" role="status" hidden></p>
+          <canvas id="price-chart" tabindex="0" aria-label="Option price and expiry payoff plotted against stock price. Use the left and right arrow keys to inspect scenarios."></canvas>
+          <div class="plot-readout" id="scenario-detail" aria-live="polite">
+            <span>Stock <strong id="chart-spot">—</strong></span>
+            <span>Model <strong id="chart-model">—</strong></span>
+            <span>Payoff <strong id="chart-payoff">—</strong></span>
+          </div>
+        </div>
+        <div class="card sensitivities">
+          <div class="greek-heading"><h2>Greeks</h2><p id="greek-note">At current spot and input volatility</p></div>
+          <dl class="greek-grid">
+            <div><dt>Delta</dt><dd id="delta">—</dd><dd class="metric-note">Per $1 stock move</dd></div>
+            <div><dt>Gamma</dt><dd id="gamma">—</dd><dd class="metric-note">Delta per $1 move</dd></div>
+            <div><dt>Theta</dt><dd id="theta">—</dd><dd class="metric-note">Per calendar day</dd></div>
+            <div><dt>Vega</dt><dd id="vega">—</dd><dd class="metric-note">Per vol. point</dd></div>
+            <div><dt>Rho</dt><dd id="rho">—</dd><dd class="metric-note">Per rate point</dd></div>
+          </dl>
+        </div>
+        <p class="assumptions">The models assume no dividends, with constant volatility and interest rates.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

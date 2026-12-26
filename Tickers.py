@@ -24,11 +24,11 @@ class Ticker:
         if not isinstance(data, pd.DataFrame):
             return None
         else:
-            return data
+            return data.columns
 
     @staticmethod
     def get_last_price(data, column_name):
-        if not isinstance(data, pd.DataFrame):
+        if not isinstance(data, pd.DataFrame) or data.empty:
             return None
         elif column_name not in data.columns:
             return None
